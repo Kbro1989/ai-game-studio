@@ -339,6 +339,90 @@ export default {
         });
       }
 
+      // Code completions
+      if (path === '/api/completions' && request.method === 'POST') {
+        const body = await request.json() as any;
+        const { prefix, suffix, filename } = body;
+
+        if (!prefix) {
+          return jsonResponse({ error: 'Prefix required' }, 400);
+        }
+
+        const ai = new Ai(env.AI);
+        const modelId = MODELS.CODER;
+        const prompt = `Complete this code. Filename: ${filename || 'unknown'}\n\nPrefix:\n${prefix}\n\nSuffix:\n${suffix || ''}\n\nProvide 3 completions as JSON array with format: [{"text": "completion", "description": "what it does"}]`;
+
+        const result = await ai.run(modelId as any, {
+          messages: [{ role: 'user', content: prompt }]
+        }) as any;
+
+        const elapsed = Date.now() - startTime;
+        observability.recordMetric({
+          endpoint: '/api/completions',
+          method: 'POST',
+          statusCode: 200,
+          responseTime: elapsed,
+          modelUsed: 'CODER',
+        });
+
+        // Try to parse completions from response
+        let completions = [];
+        try {
+          const responseText = result.response || '';
+          const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            completions = JSON.parse(jsonMatch[0]);
+          }
+        } catch (e) {
+          completions = [{ text: result.response || '', description: 'AI suggestion' }];
+        }
+
+        return jsonResponse({ completions, model: 'CODER', latency: elapsed });
+      }
+
+      // PM Review - project analysis
+      if (path === '/api/review' && request.method === 'POST') {
+        const body = await request.json() as any;
+        const { files = [], sceneCount = 0, taskCount = 0 } = body;
+
+        const ai = new Ai(env.AI);
+        const modelId = MODELS.QWEN_TURBO;
+        const prompt = `Analyze this game project and suggest 3 improvement tasks.
+
+Files: ${JSON.stringify(files.slice(0, 20))}
+Scene entities: ${sceneCount}
+Current backlog: ${taskCount} tasks
+
+Respond with a JSON array of tasks, each with: text, justification, category (code/asset/gameplay/optimization/vfx), priority (low/medium/high)`;
+
+        const result = await ai.run(modelId as any, {
+          messages: [{ role: 'user', content: prompt }]
+        }) as any;
+
+        const elapsed = Date.now() - startTime;
+        observability.recordMetric({
+          endpoint: '/api/review',
+          method: 'POST',
+          statusCode: 200,
+          responseTime: elapsed,
+          modelUsed: 'QWEN_TURBO',
+        });
+
+        // Parse tasks from response
+        let tasks = [];
+        try {
+          const responseText = result.response || '';
+          const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            tasks = JSON.parse(jsonMatch[0]);
+          }
+        } catch (e) {
+          tasks = [];
+        }
+
+        return jsonResponse({ tasks, model: 'QWEN_TURBO', latency: elapsed });
+      }
+
       // 404
       return jsonResponse({ error: 'Not found', path }, 404);
 
