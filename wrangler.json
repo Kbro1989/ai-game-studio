@@ -16,7 +16,9 @@
   "migrations": [
     {
       "tag": "v1",
-      "renamed_classes": []
+      "new_classes": [
+        "RateLimiter"
+      ]
     }
   ],
   "kv_namespaces": [
