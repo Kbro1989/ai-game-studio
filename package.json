@@ -1,0 +1,27 @@
+{
+  "name": "ai-game-studio",
+  "version": "2.1.0",
+  "description": "AI Game Studio - Elite DevOps Edition with 85+ AI Models",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "tsc",
+    "tail": "wrangler tail",
+    "bridge": "node local-bridge/server.js",
+    "tasks": "node local-bridge/task-runner.js"
+  },
+  "dependencies": {
+    "@cloudflare/ai": "^1.0.0",
+    "agents": "^0.0.97",
+    "base64-js": "^1.5.1",
+    "cloudflare": "^4.4.0",
+    "mustache": "^4.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241218.0",
+    "typescript": "^5.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

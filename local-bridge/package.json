@@ -1,0 +1,15 @@
+{
+  "name": "ai-game-studio-bridge",
+  "version": "1.0.0",
+  "description": "Local bridge server for AI Game Studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "tasks": "node task-runner.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "ws": "^8.14.2"
+  }
+}

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 AI Game Studio - DevOps Command Center</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #1a1a1a;
+            --card-bg: #252525;
+            --accent-bg: #2a2a2a;
+            --border-color: #333;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #666;
+            --accent-blue: #4a9eff;
+            --accent-green: #4ade80;
+            --accent-yellow: #fbbf24;
+            --accent-red: #f87171;
+            --accent-purple: #a78bfa;
+            --accent-cyan: #22d3ee;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --border-radius: 12px;
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(74, 158, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(168, 139, 250, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header */
+        .header {
+            background: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-indicator.online {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-indicator.deploying {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .status-indicator.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--secondary-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-bg);
+            color: var(--accent-blue);
+        }
+
+        .nav-item.active {
+            background: var(--accent-bg);
+            color: var(--accent-blue);
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* Dashboard Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .metric-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-icon {
+            font-size: 1.25rem;
+            opacity: 0.7;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value.success {
+            color: var(--success);
+        }
+
+        .metric-value.warning {
+            color: var(--warning);
+        }
+
+        .metric-value.danger {
+            color: var(--danger);
+        }
+
+        .metric-value.info {
+            color: var(--accent-blue);
+        }
+
+        .metric-change {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .metric-change.positive {
+            color: var(--success);
+        }
+
+        .metric-change.negative {
+            color: var(--danger);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            height: 400px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .chart-timeframe {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .timeframe-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--secondary-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .timeframe-btn:hover,
+        .timeframe-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        /* Deployment Section */
+        .deployment-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .deployment-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+        }
+
+        .deployment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .deployment-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .deployment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .deployment-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .deployment-status.idle {
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-muted);
+        }
+
+        .deployment-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3a8eef;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Environment Selector */
+        .env-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .env-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--secondary-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .env-btn:hover,
+        .env-btn.active {
+            background: var(--accent-bg);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        /* Logs Section */
+        .logs-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            height: 400px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.875rem;
+        }
+
+        .log-timestamp {
+            color: var(--text-muted);
+            min-width: 140px;
+        }
+
+        .log-level {
+            min-width: 60px;
+            font-weight: 600;
+        }
+
+        .log-level.info {
+            color: var(--accent-blue);
+        }
+
+        .log-level.warn {
+            color: var(--warning);
+        }
+
+        .log-level.error {
+            color: var(--danger);
+        }
+
+        .log-message {
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            transition: width 0.3s ease;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .deployment-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .deployment-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-gamepad"></i>
+                <span>AI Game Studio</span>
+            </div>
+            <div class="status-bar">
+                <div class="status-indicator online" id="globalStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>All Systems Operational</span>
+                </div>
+                <div style="color: var(--text-muted);">|</div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                    Last updated: <span id="lastUpdated">--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-title">Dashboard</div>
+                    <div class="nav-item active" data-section="overview">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Overview</span>
+                    </div>
+                    <div class="nav-item" data-section="deployments">
+                        <i class="fas fa-rocket"></i>
+                        <span>Deployments</span>
+                    </div>
+                    <div class="nav-item" data-section="monitoring">
+                        <i class="fas fa-chart-area"></i>
+                        <span>Monitoring</span>
+                    </div>
+                    <div class="nav-item" data-section="logs">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Logs</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Infrastructure</div>
+                    <div class="nav-item" data-section="workers">
+                        <i class="fas fa-server"></i>
+                        <span>Workers</span>
+                    </div>
+                    <div class="nav-item" data-section="storage">
+                        <i class="fas fa-database"></i>
+                        <span>Storage</span>
+                    </div>
+                    <div class="nav-item" data-section="security">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Actions</div>
+                    <div class="nav-item" onclick="showDeployModal()">
+                        <i class="fas fa-play"></i>
+                        <span>Deploy</span>
+                    </div>
+                    <div class="nav-item" onclick="showRollbackModal()">
+                        <i class="fas fa-undo"></i>
+                        <span>Rollback</span>
+                    </div>
+                    <div class="nav-item" onclick="runHealthCheck()">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>Health Check</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Environment Selector -->
+            <div class="env-selector">
+                <button class="env-btn" data-env="dev">Development</button>
+                <button class="env-btn active" data-env="staging">Staging</button>
+                <button class="env-btn" data-env="production">Production</button>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section">
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-title">Requests/min</div>
+                            <i class="fas fa-chart-line metric-icon"></i>
+                        </div>
+                        <div class="metric-value info" id="requestsPerMin">1,247</div>
+                        <div class="metric-change positive">+12.5% from last hour</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-title">Error Rate</div>
+                            <i class="fas fa-exclamation-triangle metric-icon"></i>
+                        </div>
+                        <div class="metric-value success" id="errorRate">0.08%</div>
+                        <div class="metric-change positive">-0.02% from last hour</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-title">P95 Latency</div>
+                            <i class="fas fa-clock metric-icon"></i>
+                        </div>
+                        <div class="metric-value success" id="p95Latency">387ms</div>
+                        <div class="metric-change negative">+23ms from last hour</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-title">Uptime</div>
+                            <i class="fas fa-check-circle metric-icon"></i>
+                        </div>
+                        <div class="metric-value success" id="uptime">99.98%</div>
+                        <div class="metric-change positive">+0.01% from yesterday</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-title">Active Users</div>
+                            <i class="fas fa-users metric-icon"></i>
+                        </div>
+                        <div class="metric-value info" id="activeUsers">2,847</div>
+                        <div class="metric-change positive">+156 from last hour</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-title">AI Models</div>
+                            <i class="fas fa-brain metric-icon"></i>
+                        </div>
+                        <div class="metric-value info" id="modelCount">85</div>
+                        <div class="metric-change positive">+3 new models</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div class="chart-title">Request Volume & Error Rate</div>
+                            <div class="chart-timeframe">
+                                <button class="timeframe-btn" data-timeframe="1h">1H</button>
+                                <button class="timeframe-btn active" data-timeframe="24h">24H</button>
+                                <button class="timeframe-btn" data-timeframe="7d">7D</button>
+                            </div>
+                        </div>
+                        <div id="requestsChart" style="height: 300px;"></div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div class="chart-title">Model Usage</div>
+                        </div>
+                        <div id="modelChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+
+                <!-- Latency Chart -->
+                <div class="chart-container" style="margin-top: 2rem;">
+                    <div class="chart-header">
+                        <div class="chart-title">Response Time Distribution</div>
+                    </div>
+                    <div id="latencyChart" style="height: 300px;"></div>
+                </div>
+            </section>
+
+            <!-- Deployments Section -->
+            <section id="deployments" class="section" style="display: none;">
+                <div class="deployment-section">
+                    <div class="deployment-card">
+                        <div class="deployment-header">
+                            <div class="deployment-title">Blue Environment</div>
+                            <div class="deployment-status active">Active</div>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Version: v2.1.4</div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Deployed: 2 hours ago</div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Traffic: 100%</div>
+                        </div>
+                        <div class="deployment-actions">
+                            <button class="btn btn-primary" onclick="deployToEnvironment('blue')">
+                                <i class="fas fa-rocket"></i>
+                                Deploy to Blue
+                            </button>
+                            <button class="btn btn-secondary" onclick="showBlueLogs()">
+                                <i class="fas fa-file-alt"></i>
+                                View Logs
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="deployment-card">
+                        <div class="deployment-header">
+                            <div class="deployment-title">Green Environment</div>
+                            <div class="deployment-status idle">Idle</div>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Version: v2.1.3</div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Deployed: 1 day ago</div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Traffic: 0%</div>
+                        </div>
+                        <div class="deployment-actions">
+                            <button class="btn btn-primary" onclick="deployToEnvironment('green')">
+                                <i class="fas fa-rocket"></i>
+                                Deploy to Green
+                            </button>
+                            <button class="btn btn-secondary" onclick="switchTraffic()">
+                                <i class="fas fa-exchange-alt"></i>
+                                Switch Traffic
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deployment History -->
+                <div class="deployment-card" style="margin-top: 2rem;">
+                    <div class="deployment-header">
+                        <div class="deployment-title">Recent Deployments</div>
+                        <button class="btn btn-secondary" onclick="refreshDeploymentHistory()">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="deploymentHistory">
+                        <div class="log-entry">
+                            <div class="log-timestamp">2024-12-22 14:32:15</div>
+                            <div class="log-level info">DEPLOY</div>
+                            <div class="log-message">Successfully deployed v2.1.4 to Blue environment</div>
+                        </div>
+                        <div class="log-entry">
+                            <div class="log-timestamp">2024-12-22 14:31:45</div>
+                            <div class="log-level info">BUILD</div>
+                            <div class="log-message">Build completed successfully</div>
+                        </div>
+                        <div class="log-entry">
+                            <div class="log-timestamp">2024-12-22 12:15:30</div>
+                            <div class="log-level info">DEPLOY</div>
+                            <div class="log-message">Successfully deployed v2.1.3 to Green environment</div>
+                        </div>
+                        <div class="log-entry">
+                            <div class="log-timestamp">2024-12-22 12:14:55</div>
+                            <div class="log-level info">BUILD</div>
+                            <div class="log-message">Build completed successfully</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Deploy Modal -->
+    <div id="deployModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Deploy New Version</div>
+                <button class="modal-close" onclick="closeDeployModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Environment:</label>
+                    <select id="deployEnv" style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--secondary-bg); color: var(--text-primary);">
+                        <option value="blue">Blue</option>
+                        <option value="green">Green</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Version Tag:</label>
+                    <input type="text" id="deployVersion" placeholder="e.g., v2.1.5" style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--secondary-bg); color: var(--text-primary);">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Deployment Strategy:</label>
+                    <select id="deployStrategy" style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--secondary-bg); color: var(--text-primary);">
+                        <option value="blue-green">Blue-Green</option>
+                        <option value="canary">Canary</option>
+                        <option value="direct">Direct</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDeployModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="startDeployment()">
+                    <i class="fas fa-rocket"></i>
+                    Deploy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rollback Modal -->
+    <div id="rollbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Emergency Rollback</div>
+                <button class="modal-close" onclick="closeRollbackModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; padding: 1rem; margin-bottom: 1rem;">
+                    <strong style="color: var(--danger);">⚠️ Warning:</strong> This will immediately rollback to the previous version. Current deployment will be stopped.
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Rollback to Version:</label>
+                    <select id="rollbackVersion" style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--secondary-bg); color: var(--text-primary);">
+                        <option value="v2.1.3">v2.1.3 (Green)</option>
+                        <option value="v2.1.2">v2.1.2</option>
+                        <option value="v2.1.1">v2.1.1</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Reason:</label>
+                    <textarea id="rollbackReason" placeholder="Describe the reason for rollback..." style="width: 100%; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--secondary-bg); color: var(--text-primary); min-height: 80px; resize: vertical;"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeRollbackModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="startRollback()">
+                    <i class="fas fa-undo"></i>
+                    Emergency Rollback
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentEnvironment = 'staging';
+        let currentSection = 'overview';
+        let metricsData = {};
+        let charts = {};
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            startMetricsPolling();
+            updateLastUpdated();
+            
+            // Environment selector
+            document.querySelectorAll('.env-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.env-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentEnvironment = this.dataset.env;
+                    refreshMetrics();
+                });
+            });
+
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (this.dataset.section) {
+                        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                        showSection(this.dataset.section);
+                    }
+                });
+            });
+        });
+
+        // Initialize charts
+        function initializeCharts() {
+            // Requests Chart
+            charts.requests = echarts.init(document.getElementById('requestsChart'));
+            const requestsOption = {
+                backgroundColor: 'transparent',
+                grid: { top: 40, right: 40, bottom: 40, left: 60 },
+                xAxis: {
+                    type: 'category',
+                    data: generateTimeLabels(24),
+                    axisLine: { lineStyle: { color: '#333' } },
+                    axisLabel: { color: '#666' }
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: 'Requests/min',
+                        nameTextStyle: { color: '#b0b0b0' },
+                        axisLine: { lineStyle: { color: '#333' } },
+                        axisLabel: { color: '#666' },
+                        splitLine: { lineStyle: { color: '#252525' } }
+                    },
+                    {
+                        type: 'value',
+                        name: 'Error Rate (%)',
+                        nameTextStyle: { color: '#b0b0b0' },
+                        axisLine: { lineStyle: { color: '#333' } },
+                        axisLabel: { color: '#666' }
+                    }
+                ],
+                series: [
+                    {
+                        name: 'Requests',
+                        type: 'line',
+                        data: generateRandomData(24, 1000, 2000),
+                        smooth: true,
+                        lineStyle: { color: '#4a9eff', width: 3 },
+                        areaStyle: { 
+                            color: {
+                                type: 'linear',
+                                x: 0, y: 0, x2: 0, y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(74, 158, 255, 0.3)' },
+                                    { offset: 1, color: 'rgba(74, 158, 255, 0.05)' }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        name: 'Error Rate',
+                        type: 'line',
+                        yAxisIndex: 1,
+                        data: generateRandomData(24, 0.05, 0.5),
+                        smooth: true,
+                        lineStyle: { color: '#f87171', width: 2 }
+                    }
+                ],
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: '#252525',
+                    borderColor: '#333',
+                    textStyle: { color: '#fff' }
+                }
+            };
+            charts.requests.setOption(requestsOption);
+
+            // Model Usage Chart
+            charts.models = echarts.init(document.getElementById('modelChart'));
+            const modelsOption = {
+                backgroundColor: 'transparent',
+                series: [{
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    data: [
+                        { value: 35, name: 'GPT-4', itemStyle: { color: '#4a9eff' } },
+                        { value: 25, name: 'Claude', itemStyle: { color: '#a78bfa' } },
+                        { value: 20, name: 'DeepSeek', itemStyle: { color: '#4ade80' } },
+                        { value: 15, name: 'Qwen', itemStyle: { color: '#fbbf24' } },
+                        { value: 5, name: 'Others', itemStyle: { color: '#f87171' } }
+                    ],
+                    label: { color: '#fff', fontSize: 12 },
+                    labelLine: { lineStyle: { color: '#666' } }
+                }],
+                tooltip: {
+                    backgroundColor: '#252525',
+                    borderColor: '#333',
+                    textStyle: { color: '#fff' }
+                }
+            };
+            charts.models.setOption(modelsOption);
+
+            // Latency Chart
+            charts.latency = echarts.init(document.getElementById('latencyChart'));
+            const latencyOption = {
+                backgroundColor: 'transparent',
+                grid: { top: 40, right: 40, bottom: 60, left: 60 },
+                xAxis: {
+                    type: 'category',
+                    data: ['P50', 'P75', 'P90', 'P95', 'P99'],
+                    axisLine: { lineStyle: { color: '#333' } },
+                    axisLabel: { color: '#666' }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Response Time (ms)',
+                    nameTextStyle: { color: '#b0b0b0' },
+                    axisLine: { lineStyle: { color: '#333' } },
+                    axisLabel: { color: '#666' },
+                    splitLine: { lineStyle: { color: '#252525' } }
+                },
+                series: [{
+                    type: 'bar',
+                    data: [120, 180, 280, 387, 520],
+                    itemStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: '#4a9eff' },
+                                { offset: 1, color: '#a78bfa' }
+                            ]
+                        }
+                    },
+                    barWidth: '60%'
+                }],
+                tooltip: {
+                    backgroundColor: '#252525',
+                    borderColor: '#333',
+                    textStyle: { color: '#fff' }
+                }
+            };
+            charts.latency.setOption(latencyOption);
+        }
+
+        // Generate time labels
+        function generateTimeLabels(hours) {
+            const labels = [];
+            const now = new Date();
+            for (let i = hours - 1; i >= 0; i--) {
+                const time = new Date(now.getTime() - i * 60 * 60 * 1000);
+                labels.push(time.getHours().toString().padStart(2, '0') + ':00');
+            }
+            return labels;
+        }
+
+        // Generate random data
+        function generateRandomData(count, min, max) {
+            return Array.from({ length: count }, () => 
+                Math.floor(Math.random() * (max - min + 1)) + min
+            );
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionName).style.display = 'block';
+            currentSection = sectionName;
+        }
+
+        // Update last updated timestamp
+        function updateLastUpdated() {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Start metrics polling
+        function startMetricsPolling() {
+            setInterval(() => {
+                updateMetrics();
+                updateLastUpdated();
+            }, 30000); // Update every 30 seconds
+        }
+
+        // Update metrics
+        function updateMetrics() {
+            // Simulate real-time metrics updates
+            const requestsPerMin = document.getElementById('requestsPerMin');
+            const errorRate = document.getElementById('errorRate');
+            const p95Latency = document.getElementById('p95Latency');
+            const uptime = document.getElementById('uptime');
+            const activeUsers = document.getElementById('activeUsers');
+            const modelCount = document.getElementById('modelCount');
+
+            // Add some realistic fluctuation
+            const currentRequests = parseInt(requestsPerMin.textContent.replace(',', ''));
+            const newRequests = currentRequests + Math.floor(Math.random() * 100 - 50);
+            requestsPerMin.textContent = newRequests.toLocaleString();
+
+            const currentErrorRate = parseFloat(errorRate.textContent);
+            const newErrorRate = Math.max(0.01, currentErrorRate + (Math.random() * 0.02 - 0.01));
+            errorRate.textContent = newErrorRate.toFixed(2) + '%';
+
+            const currentLatency = parseInt(p95Latency.textContent);
+            const newLatency = Math.max(200, currentLatency + Math.floor(Math.random() * 40 - 20));
+            p95Latency.textContent = newLatency + 'ms';
+
+            const currentUptime = parseFloat(uptime.textContent);
+            const newUptime = Math.min(99.99, currentUptime + (Math.random() * 0.001));
+            uptime.textContent = newUptime.toFixed(2) + '%';
+
+            const currentUsers = parseInt(activeUsers.textContent.replace(',', ''));
+            const newUsers = Math.max(1000, currentUsers + Math.floor(Math.random() * 200 - 100));
+            activeUsers.textContent = newUsers.toLocaleString();
+        }
+
+        // Refresh metrics
+        function refreshMetrics() {
+            updateMetrics();
+            updateLastUpdated();
+        }
+
+        // Modal functions
+        function showDeployModal() {
+            document.getElementById('deployModal').classList.add('active');
+        }
+
+        function closeDeployModal() {
+            document.getElementById('deployModal').classList.remove('active');
+        }
+
+        function showRollbackModal() {
+            document.getElementById('rollbackModal').classList.add('active');
+        }
+
+        function closeRollbackModal() {
+            document.getElementById('rollbackModal').classList.remove('active');
+        }
+
+        // Deployment functions
+        function startDeployment() {
+            const env = document.getElementById('deployEnv').value;
+            const version = document.getElementById('deployVersion').value;
+            const strategy = document.getElementById('deployStrategy').value;
+
+            if (!version) {
+                alert('Please enter a version tag');
+                return;
+            }
+
+            closeDeployModal();
+            
+            // Show deployment progress
+            showDeploymentProgress(env, version, strategy);
+        }
+
+        function startRollback() {
+            const version = document.getElementById('rollbackVersion').value;
+            const reason = document.getElementById('rollbackReason').value;
+
+            if (!reason) {
+                alert('Please provide a reason for the rollback');
+                return;
+            }
+
+            closeRollbackModal();
+            
+            // Show rollback progress
+            showRollbackProgress(version, reason);
+        }
+
+        function showDeploymentProgress(env, version, strategy) {
+            // Create a simple notification for now
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: #252525;
+                border: 1px solid #333;
+                border-radius: 12px;
+                padding: 1rem 1.5rem;
+                color: white;
+                z-index: 1000;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas fa-spinner spin" style="color: #4a9eff;"></i>
+                    <div>
+                        <div style="font-weight: 600;">Deploying ${version} to ${env}</div>
+                        <div style="font-size: 0.875rem; color: #b0b0b0;">Strategy: ${strategy}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Simulate deployment completion
+            setTimeout(() => {
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                        <div>
+                            <div style="font-weight: 600;">Deployment completed!</div>
+                            <div style="font-size: 0.875rem; color: #b0b0b0;">${version} deployed to ${env}</div>
+                        </div>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }, 3000);
+        }
+
+        function showRollbackProgress(version, reason) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: #252525;
+                border: 1px solid #ef4444;
+                border-radius: 12px;
+                padding: 1rem 1.5rem;
+                color: white;
+                z-index: 1000;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas fa-spinner spin" style="color: #ef4444;"></i>
+                    <div>
+                        <div style="font-weight: 600;">Rolling back to ${version}</div>
+                        <div style="font-size: 0.875rem; color: #b0b0b0;">Reason: ${reason}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                        <div>
+                            <div style="font-weight: 600;">Rollback completed!</div>
+                            <div style="font-size: 0.875rem; color: #b0b0b0;">System rolled back to ${version}</div>
+                        </div>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }, 2000);
+        }
+
+        // Utility functions
+        function deployToEnvironment(env) {
+            document.getElementById('deployEnv').value = env;
+            showDeployModal();
+        }
+
+        function switchTraffic() {
+            alert('Traffic switching functionality would be implemented here');
+        }
+
+        function showBlueLogs() {
+            showSection('logs');
+        }
+
+        function refreshDeploymentHistory() {
+            alert('Refreshing deployment history...');
+        }
+
+        function runHealthCheck() {
+            const statusIndicator = document.getElementById('globalStatus');
+            statusIndicator.className = 'status-indicator deploying pulse';
+            statusIndicator.innerHTML = '<i class="fas fa-spinner spin"></i><span>Checking...</span>';
+            
+            setTimeout(() => {
+                statusIndicator.className = 'status-indicator online';
+                statusIndicator.innerHTML = '<i class="fas fa-circle"></i><span>All Systems Operational</span>';
+            }, 2000);
+        }
+
+        // Resize charts on window resize
+        window.addEventListener('resize', function() {
+            Object.values(charts).forEach(chart => {
+                chart.resize();
+            });
+        });
+    </script>
+</body>
+</html>
