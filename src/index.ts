@@ -533,6 +533,69 @@ Return ONLY the JSON, no other text.`;
         return jsonResponse({ refactoredCode, explanation, model: 'CODER', latency: elapsed });
       }
 
+      // Asset Optimization - Suggest mesh optimizations
+      if (path === '/api/optimize-asset' && request.method === 'POST') {
+        const body = await request.json() as any;
+        const { assetType, polyCount, textureSize, lodLevels = 3 } = body;
+
+        if (!assetType) {
+          return jsonResponse({ error: 'Asset type required' }, 400);
+        }
+
+        const ai = new Ai(env.AI);
+        const modelId = MODELS.QWEN_TURBO;
+        const prompt = `Analyze this 3D asset and provide optimization recommendations.
+
+Asset Details:
+- Type: ${assetType}
+- Polygon Count: ${polyCount || 'Unknown'}
+- Texture Size: ${textureSize || 'Unknown'}
+- Requested LOD Levels: ${lodLevels}
+
+Provide optimization suggestions as JSON:
+{
+  "optimizations": [
+    { "type": "poly_reduction", "target": <number>, "savings": "<percent>", "description": "<string>" },
+    { "type": "texture_compression", "format": "<string>", "savings": "<percent>", "description": "<string>" },
+    { "type": "lod_generation", "levels": [<distances>], "description": "<string>" }
+  ],
+  "estimatedPerformanceGain": "<percent>",
+  "priority": "low" | "medium" | "high"
+}
+Return ONLY the JSON.`;
+
+        const result = await ai.run(modelId as any, {
+          messages: [{ role: 'user', content: prompt }]
+        }) as any;
+
+        const elapsed = Date.now() - startTime;
+        observability.recordMetric({
+          endpoint: '/api/optimize-asset',
+          method: 'POST',
+          statusCode: 200,
+          responseTime: elapsed,
+          modelUsed: 'QWEN_TURBO',
+        });
+
+        let optimizations = [];
+        let estimatedPerformanceGain = '0%';
+        let priority = 'low';
+        try {
+          const responseText = result.response || '';
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            optimizations = parsed.optimizations || [];
+            estimatedPerformanceGain = parsed.estimatedPerformanceGain || '0%';
+            priority = parsed.priority || 'low';
+          }
+        } catch (e) {
+          // Return empty optimizations
+        }
+
+        return jsonResponse({ optimizations, estimatedPerformanceGain, priority, model: 'QWEN_TURBO', latency: elapsed });
+      }
+
       // 404
       return jsonResponse({ error: 'Not found', path }, 404);
 
