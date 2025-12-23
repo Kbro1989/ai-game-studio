@@ -15,6 +15,8 @@ export const MODELS = {
   REASONING: '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b',
   QWQ_32B: '@cf/qwen/qwq-32b',
   GRANITE_MICRO: '@cf/ibm/granite-small-instruct',
+  AGENT: '@cf/ibm/granite-small-instruct',
+  OMNI: 'gemini-2.0-flash',
 
   // --- Coding Specialists ---
   CODER: '@cf/qwen/qwen2.5-coder-32b-instruct',

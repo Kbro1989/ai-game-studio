@@ -596,6 +596,53 @@ Return ONLY the JSON.`;
         return jsonResponse({ optimizations, estimatedPerformanceGain, priority, model: 'QWEN_TURBO', latency: elapsed });
       }
 
+      // Model Registry Resolver
+      if (path === '/api/registry/resolve' && request.method === 'POST') {
+        const body = await request.json() as any;
+        const { task, requirements = {}, preferredProvider } = body;
+
+        if (!task) {
+          return jsonResponse({ error: 'Task description required' }, 400);
+        }
+
+        // Use a lightweight LLM to determine the best model/provider for the task
+        // requirements could be { visual: true, reasoning: 'high', maxLatency: 1000 }
+
+        const registryPrompt = `
+        You are the **Vault Model Registry**.
+        Select the absolute best AI model for this game development task from the catalog.
+
+        Catalog:
+        - CODING: @cf/qwen/qwen2.5-coder-32b-instruct (Best for TypeScript/Lua/Shaders)
+        - REASONING: @cf/deepseek-ai/deepseek-r1-distill-qwen-32b (Best for complex logic/math)
+        - VISION: @cf/meta/llama-3.2-11b-vision-instruct (Best for analyzing screenshots/textures)
+        - ART: @cf/black-forest-labs/flux-1-schnell (Best for textures/icons)
+        - OMNI: gemini-2.0-flash (Best all-rounder/fast)
+
+        Task: "${task}"
+        Requirements: ${JSON.stringify(requirements)}
+
+        Respond with JSON: { "modelKey": "KEY", "provider": "workers-ai"|"gemini", "reason": "Why this model?" }
+        `;
+
+        const result = await runAI(env, MODELS.AGENT, {
+          messages: [{ role: 'system', content: registryPrompt }]
+        });
+
+        let resolution = { modelKey: 'DEFAULT', provider: 'workers-ai', reason: 'Fallback default' };
+        try {
+          const responseText = result.response || '';
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) resolution = JSON.parse(jsonMatch[0]);
+        } catch (e) { }
+
+        return jsonResponse({
+          success: true,
+          resolution,
+          resolvedModelId: MODELS[resolution.modelKey as ModelKey] || resolution.modelKey
+        });
+      }
+
       // 404
       return jsonResponse({ error: 'Not found', path }, 404);
 
