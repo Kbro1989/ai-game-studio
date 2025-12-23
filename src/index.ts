@@ -423,6 +423,116 @@ Respond with a JSON array of tasks, each with: text, justification, category (co
         return jsonResponse({ tasks, model: 'QWEN_TURBO', latency: elapsed });
       }
 
+      // Code Audit - Analyze code for issues
+      if (path === '/api/audit' && request.method === 'POST') {
+        const body = await request.json() as any;
+        const { code, filename } = body;
+
+        if (!code) {
+          return jsonResponse({ error: 'Code required' }, 400);
+        }
+
+        const ai = new Ai(env.AI);
+        const modelId = MODELS.CODER;
+        const prompt = `Analyze this code for potential issues. Filename: ${filename || 'unknown'}
+
+Code:
+\`\`\`
+${code.slice(0, 8000)}
+\`\`\`
+
+Respond with a JSON array of issues. Each issue should have:
+- line: number (line number where issue occurs)
+- message: string (description of the issue)
+- severity: "error" | "warning" | "info"
+- codeSnippet: string (the problematic code snippet)
+- suggestedFix: string (how to fix it)
+
+Focus on: unused variables, potential bugs, performance issues, security vulnerabilities, and best practices.
+Return ONLY the JSON array, no other text.`;
+
+        const result = await ai.run(modelId as any, {
+          messages: [{ role: 'user', content: prompt }]
+        }) as any;
+
+        const elapsed = Date.now() - startTime;
+        observability.recordMetric({
+          endpoint: '/api/audit',
+          method: 'POST',
+          statusCode: 200,
+          responseTime: elapsed,
+          modelUsed: 'CODER',
+        });
+
+        let issues = [];
+        try {
+          const responseText = result.response || '';
+          const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            issues = JSON.parse(jsonMatch[0]);
+          }
+        } catch (e) {
+          issues = [];
+        }
+
+        return jsonResponse({ issues, model: 'CODER', latency: elapsed });
+      }
+
+      // Code Refactor - Suggest improvements
+      if (path === '/api/refactor' && request.method === 'POST') {
+        const body = await request.json() as any;
+        const { code, filename } = body;
+
+        if (!code) {
+          return jsonResponse({ error: 'Code required' }, 400);
+        }
+
+        const ai = new Ai(env.AI);
+        const modelId = MODELS.CODER;
+        const prompt = `Refactor this code to improve readability, performance, and maintainability. Filename: ${filename || 'unknown'}
+
+Original Code:
+\`\`\`
+${code.slice(0, 8000)}
+\`\`\`
+
+Provide:
+1. The refactored code
+2. A brief explanation of changes made
+
+Respond with JSON: { "refactoredCode": "...", "explanation": "..." }
+Return ONLY the JSON, no other text.`;
+
+        const result = await ai.run(modelId as any, {
+          messages: [{ role: 'user', content: prompt }]
+        }) as any;
+
+        const elapsed = Date.now() - startTime;
+        observability.recordMetric({
+          endpoint: '/api/refactor',
+          method: 'POST',
+          statusCode: 200,
+          responseTime: elapsed,
+          modelUsed: 'CODER',
+        });
+
+        let refactoredCode = code;
+        let explanation = 'No changes suggested.';
+        try {
+          const responseText = result.response || '';
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            refactoredCode = parsed.refactoredCode || code;
+            explanation = parsed.explanation || 'Refactoring applied.';
+          }
+        } catch (e) {
+          // Keep original
+        }
+
+        return jsonResponse({ refactoredCode, explanation, model: 'CODER', latency: elapsed });
+      }
+
       // 404
       return jsonResponse({ error: 'Not found', path }, 404);
 
