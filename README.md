@@ -1,82 +1,35 @@
-# 🎮 AI Game Studio v2.1 - Elite DevOps Edition
+# ai-game-studio — Multi-Model AI Router
 
-A production-ready Cloudflare Worker with **85+ AI models**, enterprise observability, and local-bridge integration.
+> Cloudflare Workers · TypeScript · Workers AI · Gemini · OpenRouter · Fireworks
 
-## Quick Start
+**AI Game Studio v2.1** — Unified Cloudflare Worker API across 85+ AI models with intelligent
+routing, observability, and a per-IP rate-limiting Durable Object.
 
-### 1. Install Dependencies
-```powershell
-cd ai-game-studio
-npm install
+## Model Registry (selected)
 
-cd local-bridge
-npm install
-cd ..
-```
+| Category | Models |
+|---|---|
+| Reasoning | deepseek-r1-distill-qwen-32b · qwq-32b · llama-4-scout-17b |
+| Coding | qwen2.5-coder-32b · starcoder2-15b · codellama · sqlcoder |
+| Vision | llama-3.2-11b-vision-instruct |
+| Image | flux-2-dev · flux-1-schnell · sdxl-lightning · dreamshaper |
+| Audio | whisper · whisper-tiny-en |
+| Math | deepseek-math · mathstral |
 
-### 2. Local Development
-```powershell
-# Terminal 1: Start worker
-npx wrangler dev
-
-# Terminal 2: Start local bridge (port 3041)
-node local-bridge/server.js
-
-# Terminal 3: Start task runner (optional)
-node local-bridge/task-runner.js
-```
-
-### 3. Deploy to Cloudflare
-```powershell
-npx wrangler deploy
-```
-
-## API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | DevOps Dashboard |
-| `/api/health` | GET | Health check with metrics |
-| `/api/models` | GET | List all 85+ AI models |
-| `/api/chat` | POST | Chat with AI (auto model selection) |
-| `/api/generate` | POST | Generate images |
-| `/api/stt` | POST | Speech-to-text |
-| `/api/tts` | POST | Text-to-speech |
-| `/api/metrics` | GET | Observability metrics |
-
-## Features
-
-- **85+ AI Models** with intelligent task-based routing
-- **Circuit Breakers** for resilient architecture
-- **Real-time Metrics** (P50/P95/P99 latency, error rate, throughput)
-- **DevOps Dashboard** with live charts
-- **Local Bridge** for file system access and terminal
-- **Provider Fallbacks** (Workers AI → Gemini → OpenRouter)
-
-## Local Bridge (Port 3041)
+## Architecture
 
 ```
-http://localhost:3041/health    # Health check
-http://localhost:3041/api/fs/list   # List workspace files
-http://localhost:3041/api/exec      # Execute commands
+src/
+├── index.ts          # Worker entry + RateLimiter DO
+├── modelRouter.ts    # 85+ model registry + task-based selection
+├── dashboard.ts      # Built-in HTML status dashboard
+└── observability.ts  # p95/p99 latency + error rate + availability
 ```
 
-## Project Structure
+## Providers
 
-```
-ai-game-studio/
-├── src/
-│   ├── index.ts           # Main worker
-│   ├── observability.ts   # Metrics & monitoring
-│   ├── modelRouter.ts     # 85+ AI models
-│   └── dashboard.ts       # DevOps dashboard
-├── local-bridge/
-│   ├── server.js          # Express + WebSocket (3041)
-│   ├── task-runner.js     # Task queue processor
-│   └── package.json
-├── public/
-│   └── dashboard.html     # Full DevOps dashboard
-├── package.json
-├── wrangler.json
-└── tsconfig.json
+Workers AI · Gemini (`gemini-2.0-flash`) · OpenRouter · Fireworks AI
+
+```bash
+wrangler deploy
 ```
